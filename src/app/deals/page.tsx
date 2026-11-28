@@ -72,7 +72,10 @@ export default function DealsPage() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900">Smart Deals</h1>
             <p className="mt-1 text-sm text-gray-500">
-              Ready-made money-saving baskets. Take one, then add or remove anything you like.
+              Ready-made sample baskets. Take one, then add or remove anything you like.
+            </p>
+            <p className="mt-2 max-w-2xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+              Deal totals and savings use sample cross-store prices, not live retailer quotes. Confirm prices and availability with each store before buying.
             </p>
           </div>
           <Link href="/baskets" className="btn-primary px-4 py-2 rounded-xl text-sm font-medium self-center">

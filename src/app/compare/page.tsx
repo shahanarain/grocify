@@ -93,6 +93,9 @@ export default function ComparePage() {
             <p className="mt-1 text-sm text-gray-500">
               The same product across stores — see who&apos;s cheapest before you buy.
             </p>
+            <p className="mt-2 max-w-2xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+              These cross-store prices are sample comparison data, not live retailer quotes. Confirm prices and availability with each store before buying.
+            </p>
           </div>
           <Link href="/deals" className="btn-primary px-4 py-2 rounded-xl text-sm font-medium self-center">
             🔥 See Smart Deals

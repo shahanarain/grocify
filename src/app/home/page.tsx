@@ -53,6 +53,7 @@ export default function HomePage() {
 
   // Search and filter state
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeSearch, setActiveSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [isSearchMode, setIsSearchMode] = useState(false);
 
@@ -60,6 +61,7 @@ export default function HomePage() {
 
   const fetchProducts = useCallback(async (isLoadMore = false, searchParams?: { search?: string; category?: string }) => {
     if (!user) return;
+    if (!isLoadMore) setActiveSearch(searchParams?.search?.trim() || '');
 
     try {
       if (isLoadMore) {
@@ -88,7 +90,7 @@ export default function HomePage() {
         params.append('category', searchParams.category);
       }
 
-      if (isLoadMore && pagination.lastDocId && !searchParams?.search) {
+      if (isLoadMore && pagination.lastDocId) {
         params.append('lastDocId', pagination.lastDocId);
       }
 
@@ -159,8 +161,11 @@ export default function HomePage() {
   };
 
   const handleLoadMore = () => {
-    if (!loadingMore && pagination.hasMore && !isSearchMode) {
-      fetchProducts(true);
+    if (!loadingMore && pagination.hasMore) {
+      fetchProducts(true, {
+        search: activeSearch || undefined,
+        category: selectedCategory,
+      });
     }
   };
 
@@ -171,6 +176,9 @@ export default function HomePage() {
           <div className="mb-6">
             <h1 className="text-2xl font-bold text-gray-900">Home</h1>
             <p className="mt-1 text-sm text-gray-500">Browse Imtiaz products, prices, and product photos</p>
+            <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+              Imtiaz catalog snapshot. Prices and stock can change; confirm the current price with Imtiaz before buying.
+            </p>
           </div>
 
           {/* Search and Filter Section */}
@@ -340,7 +348,7 @@ export default function HomePage() {
               {/* Products Count */}
               <div className="mt-6 text-center text-sm text-gray-500">
                 {isSearchMode ? (
-                  `Found ${products.length} products`
+                  `Found ${pagination.total} products`
                 ) : (
                   `Showing ${products.length} of ${pagination.total} products`
                 )}

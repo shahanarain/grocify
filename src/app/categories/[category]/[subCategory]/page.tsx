@@ -135,6 +135,9 @@ export default function SubCategoryProductsPage() {
                             <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">
                                 {description}
                             </p>
+                            <p className="mt-2 max-w-2xl rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+                                Imtiaz catalog snapshot. Prices and stock can change; confirm the current price with Imtiaz before buying.
+                            </p>
                         </div>
 
                         <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">

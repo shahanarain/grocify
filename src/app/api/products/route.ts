@@ -27,7 +27,7 @@ function catalogToProduct(p: any) {
     savingPct: p.savingPct || p.discount || 0,
     discount: p.savingPct || p.discount || 0,
     offers: p.offers || [],
-    url: p.url || '#',
+    url: p.url || p.offers?.[0]?.url || '#',
     createdAt: p.createdAt || new Date(),
   };
 }
@@ -97,12 +97,25 @@ export async function GET(request: NextRequest) {
           sub.includes(search)
         );
       });
-      // Show products with verified retailer photos first so the first page
-      // users see contains actual product images where the catalog has them.
+      if (rawCategory && rawCategory !== 'all') {
+        items = items.filter((p) =>
+          norm.categories.some((category) => category.toLowerCase() === (p.category || '').toLowerCase())
+          || (p.category || '').toLowerCase() === rawCategory.toLowerCase()
+        );
+      }
+      // Prefer first-party Imtiaz listings and images in product browsing.
       sortRetailerProductsFirst(items);
+      const total = items.length;
+      const startIdx = lastDocId ? Math.max(items.findIndex((p) => p.id === lastDocId) + 1, 0) : 0;
+      const page = items.slice(startIdx, startIdx + limit);
       return NextResponse.json({
-        products: items.slice(0, limit),
-        pagination: { limit, total: items.length, hasMore: false, lastDocId: null },
+        products: page,
+        pagination: {
+          limit,
+          total,
+          hasMore: startIdx + limit < total,
+          lastDocId: page.length > 0 ? page[page.length - 1].id : null,
+        },
         isSearchResult: true,
       });
     }
@@ -187,7 +200,7 @@ export async function GET(request: NextRequest) {
     sortRetailerProductsFirst(items);
 
     const total = items.length;
-    const startIdx = lastDocId ? items.findIndex((p) => p.id === lastDocId) + 1 : 0;
+    const startIdx = lastDocId ? Math.max(items.findIndex((p) => p.id === lastDocId) + 1, 0) : 0;
     const page = items.slice(startIdx, startIdx + limit);
 
     return NextResponse.json({

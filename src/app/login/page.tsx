@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { loginSchema, LoginFormData } from '@/lib/validation';
 
 export default function LoginPage() {
@@ -55,21 +54,14 @@ export default function LoginPage() {
       <div className="max-w-md w-full space-y-6">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Sign in to Grocify
+            Explore Grocify
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Or{' '}
-            <Link
-              href="/signup"
-              className="font-medium text-green-600 hover:text-green-500"
-            >
-              create a new account
-            </Link>
+            This demo uses a shared sample account. Creating a personal account is not available yet.
           </p>
         </div>
 
-        {(process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_DEMO_MODE === 'true') && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center shadow-sm dark:border-emerald-900 dark:bg-emerald-950/40">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center shadow-sm dark:border-emerald-900 dark:bg-emerald-950/40">
             <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-200">
               ⚡ Instant 1-Click Access
             </div>
@@ -87,8 +79,7 @@ export default function LoginPage() {
             <div className="text-[11px] text-gray-500 mt-2.5">
               Username: <code className="rounded border border-gray-200 bg-surface px-1.5 py-0.5 font-mono dark:border-gray-700 dark:bg-surface-2">demo@grocify.com</code> | Password: <code className="rounded border border-gray-200 bg-surface px-1.5 py-0.5 font-mono dark:border-gray-700 dark:bg-surface-2">GrocifyDemo2026!</code>
             </div>
-          </div>
-        )}
+        </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
           <div className="rounded-md shadow-sm -space-y-px">
             <div>

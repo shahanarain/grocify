@@ -94,6 +94,16 @@ export function ProductCard({ product, showCategory = false }: ProductCardProps)
         </div>
 
         <div className="mt-auto space-y-2.5 pt-4">
+          {product.url && product.url !== '#' && (
+            <a
+              href={product.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center rounded-xl border border-green-700 px-3 py-2 text-xs font-semibold text-green-800 transition hover:bg-green-50"
+            >
+              Visit {product.supplier || 'retailer'}
+            </a>
+          )}
           <AddToList product={product} />
         </div>
       </div>
