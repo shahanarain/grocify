@@ -32,6 +32,17 @@ function catalogToProduct(p: any) {
   };
 }
 
+// In product browsing, show actual Imtiaz listings before curated demo items.
+// The retailer listing supplies both the product details and its pack shot.
+function sortRetailerProductsFirst(items: any[]) {
+  items.sort((a, b) => {
+    const aIsImtiaz = String(a.id).startsWith('imtiaz-');
+    const bIsImtiaz = String(b.id).startsWith('imtiaz-');
+    return Number(bIsImtiaz) - Number(aIsImtiaz)
+      || Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl));
+  });
+}
+
 // GET /api/products - Get paginated products with smart search and normalized category filters.
 export async function GET(request: NextRequest) {
   try {
@@ -88,7 +99,7 @@ export async function GET(request: NextRequest) {
       });
       // Show products with verified retailer photos first so the first page
       // users see contains actual product images where the catalog has them.
-      items.sort((a, b) => Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl)));
+      sortRetailerProductsFirst(items);
       return NextResponse.json({
         products: items.slice(0, limit),
         pagination: { limit, total: items.length, hasMore: false, lastDocId: null },
@@ -173,7 +184,7 @@ export async function GET(request: NextRequest) {
     if (minPrice !== null) items = items.filter((p) => p.newPrice >= minPrice);
     if (maxPrice !== null) items = items.filter((p) => p.newPrice <= maxPrice);
 
-    items.sort((a, b) => Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl)));
+    sortRetailerProductsFirst(items);
 
     const total = items.length;
     const startIdx = lastDocId ? items.findIndex((p) => p.id === lastDocId) + 1 : 0;

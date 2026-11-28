@@ -15,7 +15,10 @@ async function getJson(path, params, headers) {
     headers: { 'user-agent': userAgent, accept: 'application/json', ...headers },
     signal: AbortSignal.timeout(30000),
   });
-  if (!response.ok) throw new Error(`Imtiaz returned ${response.status} for ${path}`);
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 300);
+    throw new Error(`Imtiaz returned ${response.status} for ${path}: ${detail}`);
+  }
   const data = await response.json();
   if (data.status !== 200) throw new Error(`Imtiaz API error for ${path}: ${data.msg || 'unknown error'}`);
   return data;
@@ -46,7 +49,9 @@ const html = await pageResponse.text();
 const nextDataMatch = html.match(/<script id="__NEXT_DATA__" type="application\/json">(.*?)<\/script>/s);
 if (!nextDataMatch) throw new Error('Could not read the online shop configuration from the homepage');
 const nextData = JSON.parse(nextDataMatch[1]);
-const shopConfig = nextData.props?.initialState?.config?.config;
+// Imtiaz moved its public configuration from initialState into pageProps.
+const shopConfig = nextData.props?.pageProps?.config
+  || nextData.props?.initialState?.config?.config;
 if (!shopConfig?.restId || !shopConfig?.host || !shopConfig?.appName) {
   throw new Error('The online shop did not provide the expected public catalog configuration');
 }
@@ -95,7 +100,12 @@ for (const menuCategory of menu) {
         seenIds.add(id);
 
         const imageUrl = new URL(image, origin);
-        if (imageUrl.hostname !== 'imtiaz-i.s3.ap-southeast-1.amazonaws.com') continue;
+        if (!['imtiaz-i.s3.ap-southeast-1.amazonaws.com', 'imtiaz-i-new.s3.ap-southeast-1.amazonaws.com'].includes(imageUrl.hostname)) continue;
+        // The legacy bucket now returns 403. Imtiaz serves the same object keys
+        // from its replacement bucket, so normalize old API URLs on import.
+        if (imageUrl.hostname === 'imtiaz-i.s3.ap-southeast-1.amazonaws.com') {
+          imageUrl.hostname = 'imtiaz-i-new.s3.ap-southeast-1.amazonaws.com';
+        }
         const brand = cleanText(item.brand_name);
         const sourceSubcategory = cleanText(subSection.name);
         const isEdibleOilSection = cleanText(menuCategory.name).toLowerCase() === 'edible grocery'
